@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LevelLoop Web-Companion — Simple Tools, Bigger Impact</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES
+       Tema: Arsitektur & Teknik Sipil (Akrilik Hitam Matte + Aksen Bubble Neon)
+       ========================================================================== */
+    :root {
+      --bg-grid: #F8FAFC;
+      --grid-line: rgba(148, 163, 184, 0.18);
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --charcoal: #18181B;
+      --charcoal-light: #27272A;
+      --charcoal-border: #3F3F46;
+      --neon: #A3E635;
+      --neon-dark: #84CC16;
+      --neon-deep: #4D7C0F;
+      --neon-bg: #F7FEE7;
+      --neon-border: #BEF264;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+      --warning-text: #92400E;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background-color: var(--bg-grid);
+      /* Latar kertas grid teknik halus */
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 32px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGASI TAB
+       ========================================================================== */
+    .app-header {
+      background: var(--charcoal);
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      border-bottom: 2px solid var(--neon);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      background: var(--charcoal-light);
+      border: 1px solid var(--charcoal-border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title span {
+      color: var(--neon);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #A1A1AA;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-itk {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      background: var(--neon);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    /* Navigasi 3 Tab Utama */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #A1A1AA;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 6px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--neon);
+      border-bottom-color: var(--neon);
+      background: rgba(163, 230, 53, 0.08);
+    }
+
+    .tab-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & CARDS
+       ========================================================================== */
+    .main-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-dark);
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* ==========================================================================
+       FORM CONTROLS, TOGGLES & CHIPS
+       ========================================================================== */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 9px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .mode-btn.active {
+      background: var(--charcoal);
+      color: var(--neon);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.primary-scale {
+      border-color: var(--neon-dark);
+      background: var(--neon-bg);
+      color: var(--neon-deep);
+    }
+
+    .chip.active {
+      background: var(--charcoal);
+      color: var(--neon);
+      border-color: var(--charcoal);
+      box-shadow: 0 2px 6px rgba(24, 24, 27, 0.2);
+    }
+
+    .chip-sm {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-field,
+    .select-field {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus,
+    .select-field:focus {
+      border-color: var(--charcoal);
+      box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.35);
+    }
+
+    .select-field {
+      width: auto;
+      min-width: 82px;
+      cursor: pointer;
+    }
+
+    .custom-scale-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--surface-subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .custom-scale-wrap.visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       VISUALISASI PENGGARIS MINI LEVELLOOP (0-5 CM)
+       ========================================================================== */
+    .ruler-box {
+      background: var(--charcoal);
+      border-radius: var(--radius-md);
+      padding: 14px 14px 10px;
+      color: #FFFFFF;
+      margin-top: 12px;
+      border: 1px solid var(--charcoal-border);
+    }
+
+    .ruler-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #D4D4D8;
+      margin-bottom: 8px;
+    }
+
+    .ruler-status {
+      color: var(--neon);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       KARTU HASIL UTAMA & PERBANDINGAN SERENTAK
+       ========================================================================== */
+    .result-hero {
+      background: var(--charcoal);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--charcoal-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--neon), var(--neon-dark));
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .result-eyebrow {
+      font-size: 0.72rem;
+      color: #A1A1AA;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-main-val {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--neon);
+      line-height: 1.15;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .btn-copy {
+      background: var(--charcoal-light);
+      color: #FFFFFF;
+      border: 1px solid var(--charcoal-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-copy:hover {
+      background: #3F3F46;
+      border-color: var(--neon);
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .unit-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .unit-pill-label {
+      font-size: 0.68rem;
+      color: #A1A1AA;
+      display: block;
+    }
+
+    .unit-pill-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      word-break: break-word;
+    }
+
+    /* Perbandingan Serentak 1:50, 1:100, 1:200 */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .compare-card {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .compare-card.is-active {
+      background: var(--neon-bg);
+      border-color: var(--neon-dark);
+    }
+
+    .compare-scale {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--charcoal);
+      color: var(--neon);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .compare-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .compare-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       TAB 2: KEMIRINGAN (% SLOPE) & BUBBLE LEVEL
+       ========================================================================== */
+    .slope-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-unit .input-field {
+      padding-right: 30px;
+      font-size: 0.92rem;
+      padding-left: 10px;
+    }
+
+    .input-with-unit.has-prefix .input-field {
+      padding-left: 34px;
+      padding-right: 8px;
+    }
+
+    .unit-suffix {
+      position: absolute;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .unit-prefix {
+      position: absolute;
+      left: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Slider Sudut */
+    .slider-wrap {
+      margin: 6px 0 14px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      border: 3px solid var(--neon);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      border: 3px solid var(--neon);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Visualisasi SVG Segitiga & Bubble Level */
+    .viz-box {
+      background: var(--charcoal);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: #FFFFFF;
+      margin-bottom: 12px;
+      border: 1px solid var(--charcoal-border);
+    }
+
+    /* Presets Sipil & Arsitektur */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: var(--neon-bg);
+      border-color: var(--neon-dark);
+    }
+
+    .preset-name {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .preset-meta {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--neon-deep);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       TAB 3: PANDUAN KALIBRASI & CARA PAKAI
+       ========================================================================== */
+    .progress-bar-track {
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-dark), var(--neon));
+      transition: width 0.25s ease;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .checklist-item.checked {
+      background: var(--neon-bg);
+      border-color: var(--neon-dark);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--charcoal);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checklist-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .checklist-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .calib-result {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calib-result.done {
+      background: var(--charcoal);
+      color: var(--neon);
+      border-color: var(--charcoal);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .guide-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .guide-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--charcoal);
+      color: var(--neon);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .guide-card h4 {
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .guide-card p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .disclaimer-box {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .disclaimer-box strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.82rem;
+    }
+
+    /* Footer */
+    .app-footer {
+      max-width: 720px;
+      margin: 8px auto 0;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notifikasi (Pengganti alert) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--charcoal);
+      color: var(--neon);
+      border: 1px solid var(--neon);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsif Mobile Kecil */
+    @media (max-width: 480px) {
+      .slope-inputs-grid {
+        grid-template-columns: 1fr;
+      }
+      .preset-grid,
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .compare-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+      }
+      .compare-scale {
+        margin-bottom: 0;
+      }
+      .result-main-val {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER APLIKASI & NAVIGASI TAB
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-left">
+          <!-- Logo Geometris Segitiga-Loop LevelLoop -->
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path d="M5 25L16 5L27 25H5Z" stroke="#A3E635" stroke-width="2.6" stroke-linejoin="round"/>
+              <rect x="11" y="17.5" width="10" height="3.8" rx="1.9" fill="#A3E635"/>
+              <circle cx="16" cy="19.4" r="1.3" fill="#18181B"/>
+              <circle cx="24" cy="8" r="3" stroke="#FFFFFF" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Level<span>Loop</span></div>
+            <div class="brand-sub">Simple Tools, Bigger Impact &bull; QR Web-Companion</div>
+          </div>
+        </div>
+        <span class="badge-itk">ITK &bull; KBT J</span>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Menu Utama LevelLoop">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-skala">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/>
+          </svg>
+          <span>Skala Gambar</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-slope">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 20h18L3 6v14z"/><path d="M7 16a4 4 0 0 0 1-3"/>
+          </svg>
+          <span>Kemiringan</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-panduan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>
+          </svg>
+          <span>Panduan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ====================================================================
+         TAB 1: KALKULATOR KONVERSI SKALA GAMBAR
+         ==================================================================== -->
+    <section id="tab-skala" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot"></span>Arah &amp; Pilihan Skala</div>
+        </div>
+
+        <!-- Toggle Arah Konversi Dua Arah -->
+        <div class="mode-toggle" role="group" aria-label="Arah Konversi Skala">
+          <button type="button" class="mode-btn active" id="mode-draw-to-real">
+            Gambar / Maket &rarr; Lapangan
+          </button>
+          <button type="button" class="mode-btn" id="mode-real-to-draw">
+            Lapangan &rarr; Gambar / Maket
+          </button>
+        </div>
+
+        <!-- Pilihan Cepat Skala -->
+        <span class="section-label">Skala Utama (1:50, 1:100, 1:200) &amp; Opsi Lain</span>
+        <div class="chip-group" id="scale-chips">
+          <button type="button" class="chip primary-scale" data-scale="50">1:50</button>
+          <button type="button" class="chip primary-scale active" data-scale="100">1:100</button>
+          <button type="button" class="chip primary-scale" data-scale="200">1:200</button>
+          <button type="button" class="chip" data-scale="20">1:20</button>
+          <button type="button" class="chip" data-scale="25">1:25</button>
+          <button type="button" class="chip" data-scale="500">1:500</button>
+          <button type="button" class="chip" data-scale="custom">Kustom</button>
+        </div>
+
+        <!-- Input Skala Kustom -->
+        <div class="custom-scale-wrap" id="custom-scale-wrap">
+          <span class="mono" style="font-weight:700; font-size:0.9rem;">1 :</span>
+          <input type="number" id="custom-scale-input" class="input-field" value="75" min="1" step="1" placeholder="Masukkan N (mis. 75)" />
+        </div>
+
+        <!-- Input Nilai Pengukuran -->
+        <span class="section-label" id="scale-input-label">Panjang pada Gambar / Maket</span>
+        <div class="input-row">
+          <input type="number" id="scale-value-input" class="input-field" value="2.5" min="0" step="any" inputmode="decimal" />
+          <select id="scale-unit-select" class="select-field" aria-label="Satuan Pengukuran">
+            <option value="cm" selected>cm</option>
+            <option value="mm">mm</option>
+            <option value="m">m</option>
+          </select>
+        </div>
+
+        <!-- Tombol Pintas Penggaris Fisik LevelLoop (0-5 cm) -->
+        <div id="ruler-shortcuts-wrap" style="margin-top: 12px;">
+          <span class="section-label">Pintas Penggaris Mini LevelLoop (0–5 cm)</span>
+          <div class="chip-group" style="margin-bottom: 0;">
+            <button type="button" class="chip chip-sm" data-quick-cm="0.5">0,5 cm</button>
+            <button type="button" class="chip chip-sm" data-quick-cm="1">1 cm</button>
+            <button type="button" class="chip chip-sm" data-quick-cm="2">2 cm</button>
+            <button type="button" class="chip chip-sm" data-quick-cm="3">3 cm</button>
+            <button type="button" class="chip chip-sm" data-quick-cm="4">4 cm</button>
+            <button type="button" class="chip chip-sm" data-quick-cm="5">5 cm</button>
+          </div>
+        </div>
+
+        <!-- Visualisasi Interaktif Penggaris Mini 0-5 cm -->
+        <div class="ruler-box" id="ruler-viz-box">
+          <div class="ruler-header">
+            <span>Visualisasi Penggaris Mini (0–5 cm)</span>
+            <span class="ruler-status mono" id="ruler-status-text">2,5 cm disorot</span>
+          </div>
+          <svg id="mini-ruler-svg" viewBox="0 0 320 62" width="100%" height="62" aria-label="Penggaris mini 0 sampai 5 sentimeter">
+            <!-- Bodi Penggaris -->
+            <rect x="0" y="0" width="320" height="62" rx="6" fill="#27272A" stroke="#3F3F46" stroke-width="1"/>
+            <!-- Sorotan Panjang Terukur -->
+            <rect id="ruler-highlight" x="10" y="0" width="150" height="36" fill="rgba(163, 230, 53, 0.28)"/>
+            <line id="ruler-marker" x1="160" y1="0" x2="160" y2="56" stroke="#A3E635" stroke-width="2"/>
+            <!-- Ticks digenerate oleh JS agar presisi 0-50 mm -->
+            <g id="ruler-ticks"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Kartu Hasil Utama -->
+      <div class="result-hero">
+        <div class="result-top">
+          <div>
+            <div class="result-eyebrow" id="scale-result-eyebrow">Ukuran Aktual Lapangan (Skala 1:100)</div>
+            <div class="result-main-val mono" id="scale-result-main">2,5 m</div>
+          </div>
+          <button type="button" class="btn-copy" id="btn-copy-scale">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Salin
+          </button>
+        </div>
+        <div class="unit-grid">
+          <div class="unit-pill">
+            <span class="unit-pill-label">Meter (m)</span>
+            <span class="unit-pill-val mono" id="res-m">2,5 m</span>
+          </div>
+          <div class="unit-pill">
+            <span class="unit-pill-label">Sentimeter (cm)</span>
+            <span class="unit-pill-val mono" id="res-cm">250 cm</span>
+          </div>
+          <div class="unit-pill">
+            <span class="unit-pill-label">Milimeter (mm)</span>
+            <span class="unit-pill-val mono" id="res-mm">2.500 mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perbandingan Cepat Serentak 1:50, 1:100, 1:200 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot"></span>Perbandingan Serentak Skala Utama</div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-card" id="cmp-card-50">
+            <span class="compare-scale mono">1:50</span>
+            <div>
+              <span class="compare-val mono" id="cmp-50-main">1,25 m</span>
+              <span class="compare-sub mono" id="cmp-50-sub">125 cm</span>
+            </div>
+          </div>
+          <div class="compare-card is-active" id="cmp-card-100">
+            <span class="compare-scale mono">1:100</span>
+            <div>
+              <span class="compare-val mono" id="cmp-100-main">2,5 m</span>
+              <span class="compare-sub mono" id="cmp-100-sub">250 cm</span>
+            </div>
+          </div>
+          <div class="compare-card" id="cmp-card-200">
+            <span class="compare-scale mono">1:200</span>
+            <div>
+              <span class="compare-val mono" id="cmp-200-main">5 m</span>
+              <span class="compare-sub mono" id="cmp-200-sub">500 cm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: KONVERSI DERAJAT KE PERSEN KEMIRINGAN (% SLOPE) & RASIO
+         ==================================================================== -->
+    <section id="tab-slope" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot"></span>Konverter Kemiringan Real-Time</div>
+        </div>
+
+        <!-- 3 Input Sinkron -->
+        <div class="slope-inputs-grid">
+          <div class="input-group">
+            <label for="slope-deg">Sudut (Derajat)</label>
+            <div class="input-with-unit">
+              <input type="number" id="slope-deg" class="input-field" value="4.76" min="0" max="89" step="0.01" inputmode="decimal" />
+              <span class="unit-suffix">&deg;</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="slope-pct">Persen (% Slope)</label>
+            <div class="input-with-unit">
+              <input type="number" id="slope-pct" class="input-field" value="8.33" min="0" step="0.01" inputmode="decimal" />
+              <span class="unit-suffix">%</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="slope-ratio">Rasio (1 : X)</label>
+            <div class="input-with-unit has-prefix">
+              <span class="unit-prefix">1 :</span>
+              <input type="number" id="slope-ratio" class="input-field" value="12" min="0.01" step="0.1" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Slider Halus 0° - 45° -->
+        <div class="slider-wrap">
+          <input type="range" id="slope-slider" min="0" max="45" step="0.1" value="4.76" aria-label="Slider Sudut Kemiringan 0 sampai 45 derajat" />
+          <div class="slider-labels mono">
+            <span>0&deg; (Datar)</span>
+            <span>15&deg;</span>
+            <span>30&deg;</span>
+            <span>45&deg; (100%)</span>
+          </div>
+        </div>
+
+        <!-- Visualisasi SVG Segitiga Kemiringan + Simulasi Tabung Bubble Level -->
+        <div class="viz-box">
+          <div class="ruler-header">
+            <span>Visualisasi Kemiringan &amp; Simulasi Bubble Level</span>
+            <span class="ruler-status mono" id="bubble-status-text">Miring 4,76&deg;</span>
+          </div>
+          <svg id="slope-svg" viewBox="0 0 340 165" width="100%" height="165" aria-label="Visualisasi segitiga kemiringan dan bubble level">
+            <!-- Grid tipis dalam SVG -->
+            <line x1="20" y1="138" x2="320" y2="138" stroke="#3F3F46" stroke-width="1" stroke-dasharray="3 3"/>
+
+            <!-- Simulasi Tabung Bubble Level (berputar halus sesuai sudut) -->
+            <g id="bubble-tube-group" transform="translate(170, 26) rotate(0)">
+              <!-- Rangka tabung -->
+              <rect x="-56" y="-12" width="112" height="24" rx="12" fill="#27272A" stroke="#52525B" stroke-width="1.5"/>
+              <!-- Cairan hijau neon -->
+              <rect x="-50" y="-8.5" width="100" height="17" rx="8.5" fill="rgba(163, 230, 53, 0.35)"/>
+              <!-- Gelembung udara (bergeser realistis ke sisi atas) -->
+              <ellipse id="bubble-air" cx="0" cy="0" rx="13" ry="6.5" fill="#ECFCCB" stroke="#A3E635" stroke-width="1.5"/>
+              <!-- Garis batas tengah kalibrasi -->
+              <line x1="-15" y1="-9" x2="-15" y2="9" stroke="#18181B" stroke-width="2"/>
+              <line x1="15" y1="-9" x2="15" y2="9" stroke="#18181B" stroke-width="2"/>
+            </g>
+
+            <!-- Segitiga Kemiringan Dinamis -->
+            <polygon id="slope-triangle" points="45,138 285,138 285,118" fill="rgba(163, 230, 53, 0.16)" stroke="#A3E635" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Tanda Siku 90° -->
+            <polyline points="275,138 275,128 285,128" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+            <!-- Label Run & Rise -->
+            <text x="165" y="155" fill="#D4D4D8" font-size="11" font-family="monospace" text-anchor="middle" id="svg-run-label">Run: 10 m</text>
+            <text x="292" y="130" fill="#A3E635" font-size="11" font-family="monospace" font-weight="bold" id="svg-rise-label">Rise: 0,83 m</text>
+            <text x="58" y="132" fill="#FFFFFF" font-size="11" font-family="monospace" font-weight="bold" id="svg-deg-label">4,76&deg;</text>
+          </svg>
+        </div>
+
+        <!-- Kalkulator Beda Tinggi (Rise & Run) -->
+        <span class="section-label">Kalkulator Beda Tinggi (Rise &amp; Run Lapangan)</span>
+        <div class="input-row" style="margin-bottom: 10px;">
+          <div class="input-with-unit" style="flex:1;">
+            <input type="number" id="run-input" class="input-field" value="10" min="0" step="any" inputmode="decimal" aria-label="Jarak Datar Run dalam meter" />
+            <span class="unit-suffix">m (Run)</span>
+          </div>
+          <button type="button" class="btn-copy" id="btn-copy-slope" style="background:var(--charcoal); border-color:var(--charcoal);">
+            Salin Hasil
+          </button>
+        </div>
+        <div class="unit-grid" style="margin-top:0;">
+          <div class="unit-pill" style="background:var(--surface-subtle); border-color:var(--border);">
+            <span class="unit-pill-label" style="color:var(--text-muted);">Beda Tinggi (m)</span>
+            <span class="unit-pill-val mono" style="color:var(--text-main);" id="rise-m">0,83 m</span>
+          </div>
+          <div class="unit-pill" style="background:var(--surface-subtle); border-color:var(--border);">
+            <span class="unit-pill-label" style="color:var(--text-muted);">Beda Tinggi (cm)</span>
+            <span class="unit-pill-val mono" style="color:var(--text-main);" id="rise-cm">83,3 cm</span>
+          </div>
+          <div class="unit-pill" style="background:var(--surface-subtle); border-color:var(--border);">
+            <span class="unit-pill-label" style="color:var(--text-muted);">Beda Tinggi (mm)</span>
+            <span class="unit-pill-val mono" style="color:var(--text-main);" id="rise-mm">833 mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Standar Referensi Cepat Sipil & Arsitektur -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot"></span>Standar Referensi Cepat Sipil &amp; Arsitektur</div>
+        </div>
+        <div class="preset-grid" id="slope-presets">
+          <button type="button" class="preset-btn" data-preset-pct="1">
+            <span class="preset-name">Drainase / Pipa Air</span>
+            <span class="preset-meta mono">1% &bull; 0,57&deg; &bull; 1:100</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset-pct="2">
+            <span class="preset-name">Lantai Kamar Mandi</span>
+            <span class="preset-meta mono">2% &bull; 1,15&deg; &bull; 1:50</span>
+          </button>
+          <button type="button" class="preset-btn active" data-preset-pct="8.3333">
+            <span class="preset-name">Ramp Disabilitas Standar</span>
+            <span class="preset-meta mono">8,33% &bull; 4,76&deg; &bull; 1:12</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset-pct="15">
+            <span class="preset-name">Ramp Parkir Mobil Maks.</span>
+            <span class="preset-meta mono">15% &bull; 8,53&deg; &bull; 1:6,7</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset-deg="30">
+            <span class="preset-name">Atap Genteng Standar</span>
+            <span class="preset-meta mono">30&deg; &bull; 57,74% &bull; 1:1,7</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset-deg="45">
+            <span class="preset-name">Sudut Siku / Potong Mitre</span>
+            <span class="preset-meta mono">45&deg; &bull; 100% &bull; 1:1</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: PANDUAN KALIBRASI & CARA PAKAI LEVELLOOP
+         ==================================================================== -->
+    <section id="tab-panduan" class="tab-panel" role="tabpanel">
+      <!-- Checklist Interaktif Uji Kalibrasi 180° -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot"></span>Uji Kalibrasi Cepat Bubble Level (Putar 180&deg;)</div>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="calib-progress"></div>
+        </div>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="calib-check" />
+          <div>
+            <span class="checklist-title">1. Lepas Pengait Quick-Release</span>
+            <span class="checklist-desc">Lepaskan bodi akrilik LevelLoop dari rantai kunci agar alas pengukur rata penuh dengan permukaan.</span>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="calib-check" />
+          <div>
+            <span class="checklist-title">2. Letakkan di Bidang Datar &amp; Tandai Posisi</span>
+            <span class="checklist-desc">Taruh LevelLoop pada meja rata/kusen, tandai batas ujung bodi, lalu amati posisi gelembung terhadap dua garis tengah.</span>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="calib-check" />
+          <div>
+            <span class="checklist-title">3. Putar Bodi LevelLoop 180&deg; di Titik Sama</span>
+            <span class="checklist-desc">Putar posisi alat berbalik arah tepat di tanda yang sama, lalu tunggu 2 detik hingga gelembung tenang.</span>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="calib-check" />
+          <div>
+            <span class="checklist-title">4. Verifikasi Konsistensi Gelembung</span>
+            <span class="checklist-desc">Jika posisi gelembung identik sebelum dan sesudah diputar 180&deg;, tabung bubble level Anda terkalibrasi baik.</span>
+          </div>
+        </label>
+
+        <div class="calib-result" id="calib-status">
+          <span id="calib-status-text">0 dari 4 langkah selesai</span>
+          <button type="button" class="chip chip-sm" id="btn-reset-calib" style="padding:4px 10px;">Reset</button>
+        </div>
+      </div>
+
+      <!-- Panduan Ringkas Fitur 3-in-1 + Upgrade -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot"></span>Panduan Fitur LevelLoop 3-in-1 + Upgrade</div>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <span class="guide-badge">FITUR 1</span>
+            <h4>Penggaris 0–5 cm &amp; Dual-Scale</h4>
+            <p>Gunakan sisi depan (0–5 cm) untuk ukur cepat, dan sisi belakang (1:50 &amp; 1:100) untuk membaca dimensi maket/denah langsung.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-badge">FITUR 2</span>
+            <h4>Pengecek Sudut 90&deg; &amp; 45&deg;</h4>
+            <p>Tempelkan sisi siku akrilik pada pojok maket, ubin, atau sambungan kayu untuk memastikan kesikuan 90&deg; maupun potongan 45&deg;.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-badge">UPGRADE</span>
+            <h4>Pengait Quick-Release</h4>
+            <p>Tekan tuas pengait untuk melepas bodi alat dari kunci tas/motor secara instan tanpa perlu membuka ring logam.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-badge">UPGRADE</span>
+            <h4>Magnet Mini Hands-Free</h4>
+            <p>Tempelkan alas bermagnet pada rangka baja ringan, kusen aluminium/besi, atau panel listrik agar pengecekan kemiringan lebih stabil.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kotak Disclaimer Transparan -->
+      <div class="disclaimer-box">
+        <strong>Catatan &amp; Batasan Akurasi (Disclaimer)</strong>
+        LevelLoop dirancang sebagai alat bantu pengukuran dasar dan pengecekan awal (<em>preliminary check</em>) yang praktis bagi mahasiswa arsitektur, teknik sipil, dan kegiatan DIY. Produk ini <strong>bukan pengganti</strong> instrumen ukur presisi tersertifikasi (tera metrologi) untuk pekerjaan konstruksi struktural yang menuntut toleransi tinggi.
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <strong>LevelLoop Web-Companion</strong> &bull; Kelompok 11 KBT J &bull; Institut Teknologi Kalimantan (ITK), Balikpapan
+  </footer>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Tersalin ke clipboard!</div>
+
+  <script>
+    /* ==========================================================================
+       UTILITIES: FORMAT ANGKA INDONESIA & CLIPBOARD
+       ========================================================================== */
+    function fmtID(num, maxDec = 2) {
+      if (!isFinite(num)) return "0";
+      return new Intl.NumberFormat("id-ID", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDec
+      }).format(num);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Hasil disalin ke clipboard!");
+      } catch (e) {
+        showToast("Gagal menyalin teks.");
+      }
+    }
+
+    /* ==========================================================================
+       NAVIGASI TAB UTAMA
+       ========================================================================== */
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-tab");
+        tabBtns.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        tabPanels.forEach((p) => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+
+    /* ==========================================================================
+       TAB 1: KALKULATOR KONVERSI SKALA GAMBAR
+       ========================================================================== */
+    let scaleDirection = "draw-to-real"; // "draw-to-real" | "real-to-draw"
+    let activeScale = 100;
+    let isCustomScale = false;
+
+    const btnDrawToReal = document.getElementById("mode-draw-to-real");
+    const btnRealToDraw = document.getElementById("mode-real-to-draw");
+    const scaleChips = document.querySelectorAll("#scale-chips .chip");
+    const customScaleWrap = document.getElementById("custom-scale-wrap");
+    const customScaleInput = document.getElementById("custom-scale-input");
+    const scaleValueInput = document.getElementById("scale-value-input");
+    const scaleUnitSelect = document.getElementById("scale-unit-select");
+    const scaleInputLabel = document.getElementById("scale-input-label");
+    const rulerShortcutsWrap = document.getElementById("ruler-shortcuts-wrap");
+    const rulerVizBox = document.getElementById("ruler-viz-box");
+
+    // Generate garis skala penggaris 0-5 cm (50 mm) pada SVG
+    (function buildMiniRuler() {
+      const g = document.getElementById("ruler-ticks");
+      const startX = 10;
+      const pxPerMm = 6; // 50 mm * 6 = 300px (10..310)
+      let svgHtml = "";
+      for (let mm = 0; mm <= 50; mm++) {
+        const x = startX + mm * pxPerMm;
+        const isCm = mm % 10 === 0;
+        const isHalfCm = mm % 5 === 0 && !isCm;
+        const h = isCm ? 24 : isHalfCm ? 17 : 10;
+        const stroke = isCm ? "#FFFFFF" : "#A1A1AA";
+        const sw = isCm ? 1.8 : 1;
+        svgHtml += `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="${stroke}" stroke-width="${sw}" />`;
+        if (isCm) {
+          svgHtml += `<text x="${x}" y="44" fill="#FFFFFF" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">${mm / 10}</text>`;
+        }
+      }
+      svgHtml += `<text x="310" y="56" fill="#A3E635" font-size="9" font-family="monospace" text-anchor="end">cm</text>`;
+      g.innerHTML = svgHtml;
+    })();
+
+    function toMeters(val, unit) {
+      if (unit === "mm") return val / 1000;
+      if (unit === "cm") return val / 100;
+      return val;
+    }
+
+    function formatBestUnit(meters) {
+      if (meters >= 1) return `${fmtID(meters, 3)} m`;
+      if (meters >= 0.01) return `${fmtID(meters * 100, 2)} cm`;
+      return `${fmtID(meters * 1000, 2)} mm`;
+    }
+
+    function updateScaleCalculator() {
+      const rawVal = parseFloat(scaleValueInput.value);
+      const val = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+      const unit = scaleUnitSelect.value;
+      const scaleN = isCustomScale
+        ? Math.max(1, parseFloat(customScaleInput.value) || 1)
+        : activeScale;
+
+      const inputMeters = toMeters(val, unit);
+      const resultMeters =
+        scaleDirection === "draw-to-real"
+          ? inputMeters * scaleN
+          : inputMeters / scaleN;
+
+      // Update hasil utama
+      const eyebrow =
+        scaleDirection === "draw-to-real"
+          ? `Ukuran Aktual Lapangan (Skala 1:${fmtID(scaleN, 0)})`
+          : `Ukuran pada Gambar / Maket (Skala 1:${fmtID(scaleN, 0)})`;
+      document.getElementById("scale-result-eyebrow").textContent = eyebrow;
+      document.getElementById("scale-result-main").textContent = formatBestUnit(resultMeters);
+      document.getElementById("res-m").textContent = `${fmtID(resultMeters, 4)} m`;
+      document.getElementById("res-cm").textContent = `${fmtID(resultMeters * 100, 2)} cm`;
+      document.getElementById("res-mm").textContent = `${fmtID(resultMeters * 1000, 1)} mm`;
+
+      // Update visualisasi penggaris mini (0-5 cm)
+      const cmVal = inputMeters * 100;
+      const highlight = document.getElementById("ruler-highlight");
+      const marker = document.getElementById("ruler-marker");
+      const statusText = document.getElementById("ruler-status-text");
+
+      if (scaleDirection === "draw-to-real") {
+        rulerShortcutsWrap.style.display = "block";
+        rulerVizBox.style.display = "block";
+        const clampedCm = Math.min(5, Math.max(0, cmVal));
+        const pxW = clampedCm * 60; // 1 cm = 60 px
+        highlight.setAttribute("width", pxW.toFixed(1));
+        marker.setAttribute("x1", (10 + pxW).toFixed(1));
+        marker.setAttribute("x2", (10 + pxW).toFixed(1));
+        statusText.textContent =
+          cmVal > 5
+            ? `${fmtID(cmVal, 2)} cm (melebihi 5 cm)`
+            : `${fmtID(cmVal, 2)} cm disorot`;
+      } else {
+        rulerShortcutsWrap.style.display = "none";
+        rulerVizBox.style.display = "none";
+      }
+
+      // Update perbandingan serentak 1:50, 1:100, 1:200
+      [50, 100, 200].forEach((n) => {
+        const m = scaleDirection === "draw-to-real" ? inputMeters * n : inputMeters / n;
+        const card = document.getElementById(`cmp-card-${n}`);
+        card.classList.toggle("is-active", !isCustomScale && activeScale === n);
+        document.getElementById(`cmp-${n}-main`).textContent = formatBestUnit(m);
+        document.getElementById(`cmp-${n}-sub`).textContent =
+          scaleDirection === "draw-to-real"
+            ? `${fmtID(m * 100, 1)} cm`
+            : `${fmtID(m * 1000, 1)} mm`;
+      });
+    }
+
+    btnDrawToReal.addEventListener("click", () => {
+      scaleDirection = "draw-to-real";
+      btnDrawToReal.classList.add("active");
+      btnRealToDraw.classList.remove("active");
+      scaleInputLabel.textContent = "Panjang pada Gambar / Maket";
+      scaleUnitSelect.value = "cm";
+      updateScaleCalculator();
+    });
+
+    btnRealToDraw.addEventListener("click", () => {
+      scaleDirection = "real-to-draw";
+      btnRealToDraw.classList.add("active");
+      btnDrawToReal.classList.remove("active");
+      scaleInputLabel.textContent = "Panjang Aktual di Lapangan";
+      scaleUnitSelect.value = "m";
+      updateScaleCalculator();
+    });
+
+    scaleChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        scaleChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const val = chip.getAttribute("data-scale");
+        if (val === "custom") {
+          isCustomScale = true;
+          customScaleWrap.classList.add("visible");
+          customScaleInput.focus();
+        } else {
+          isCustomScale = false;
+          activeScale = parseInt(val, 10);
+          customScaleWrap.classList.remove("visible");
+        }
+        updateScaleCalculator();
+      });
+    });
+
+    document.querySelectorAll("[data-quick-cm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        scaleUnitSelect.value = "cm";
+        scaleValueInput.value = btn.getAttribute("data-quick-cm");
+        updateScaleCalculator();
+      });
+    });
+
+    scaleValueInput.addEventListener("input", updateScaleCalculator);
+    scaleUnitSelect.addEventListener("change", updateScaleCalculator);
+    customScaleInput.addEventListener("input", updateScaleCalculator);
+
+    document.getElementById("btn-copy-scale").addEventListener("click", () => {
+      const eyebrow = document.getElementById("scale-result-eyebrow").textContent;
+      const main = document.getElementById("scale-result-main").textContent;
+      const cm = document.getElementById("res-cm").textContent;
+      copyText(`LevelLoop — ${eyebrow}: ${main} (${cm})`);
+    });
+
+    /* ==========================================================================
+       TAB 2: KONVERSI DERAJAT KE PERSEN KEMIRINGAN (% SLOPE) & RASIO
+       ========================================================================== */
+    const slopeDegInput = document.getElementById("slope-deg");
+    const slopePctInput = document.getElementById("slope-pct");
+    const slopeRatioInput = document.getElementById("slope-ratio");
+    const slopeSlider = document.getElementById("slope-slider");
+    const runInput = document.getElementById("run-input");
+    const presetBtns = document.querySelectorAll("#slope-presets .preset-btn");
+
+    let currentDeg = 4.7636; // Default: Ramp Disabilitas 8,33% (1:12)
+
+    function renderSlopeFromDeg(deg, source) {
+      currentDeg = Math.min(89, Math.max(0, isNaN(deg) ? 0 : deg));
+      const rad = (currentDeg * Math.PI) / 180;
+      const pct = Math.tan(rad) * 100;
+      const ratio = pct > 0.0001 ? 100 / pct : Infinity;
+
+      if (source !== "deg") slopeDegInput.value = currentDeg.toFixed(2);
+      if (source !== "pct") slopePctInput.value = pct.toFixed(2);
+      if (source !== "ratio") {
+        slopeRatioInput.value = isFinite(ratio) ? ratio.toFixed(1) : "";
+        slopeRatioInput.placeholder = isFinite(ratio) ? "" : "Datar";
+      }
+      if (source !== "slider") {
+        slopeSlider.value = Math.min(45, currentDeg).toFixed(2);
+      }
+
+      // Hitung Rise & Run
+      const runVal = Math.max(0, parseFloat(runInput.value) || 0);
+      const riseM = runVal * (pct / 100);
+      document.getElementById("rise-m").textContent = `${fmtID(riseM, 3)} m`;
+      document.getElementById("rise-cm").textContent = `${fmtID(riseM * 100, 1)} cm`;
+      document.getElementById("rise-mm").textContent = `${fmtID(riseM * 1000, 0)} mm`;
+
+      // Update Visualisasi SVG Segitiga & Tabung Bubble Level
+      const baseW = 240; // x: 45 -> 285
+      const maxH = 82;
+      const triH = Math.min(maxH, Math.tan((Math.min(currentDeg, 45) * Math.PI) / 180) * 82);
+      const topY = 138 - triH;
+      document
+        .getElementById("slope-triangle")
+        .setAttribute("points", `45,138 285,138 285,${topY.toFixed(1)}`);
+
+      document.getElementById("svg-run-label").textContent = `Run: ${fmtID(runVal, 2)} m`;
+      document.getElementById("svg-rise-label").textContent = `Rise: ${fmtID(riseM, 2)} m`;
+      document.getElementById("svg-rise-label").setAttribute("y", Math.min(132, topY + triH / 2 + 4).toFixed(1));
+      document.getElementById("svg-deg-label").textContent = `${fmtID(currentDeg, 2)}°`;
+
+      // Simulasi Bubble Level: tabung miring visual max 14°, gelembung bergeser ke sisi lebih tinggi
+      const visualTilt = Math.min(14, currentDeg * 0.45);
+      document
+        .getElementById("bubble-tube-group")
+        .setAttribute("transform", `translate(170, 26) rotate(${(-visualTilt).toFixed(2)})`);
+      const bubbleOffset = Math.min(34, (currentDeg / 15) * 34);
+      document.getElementById("bubble-air").setAttribute("cx", bubbleOffset.toFixed(1));
+
+      document.getElementById("bubble-status-text").textContent =
+        currentDeg < 0.05
+          ? "Datar (0°)"
+          : `Miring ${fmtID(currentDeg, 2)}° (${fmtID(pct, 2)}%)`;
+    }
+
+    slopeDegInput.addEventListener("input", () => {
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      renderSlopeFromDeg(parseFloat(slopeDegInput.value), "deg");
+    });
+
+    slopeSlider.addEventListener("input", () => {
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      renderSlopeFromDeg(parseFloat(slopeSlider.value), "slider");
+    });
+
+    slopePctInput.addEventListener("input", () => {
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      const pct = Math.max(0, parseFloat(slopePctInput.value) || 0);
+      const deg = (Math.atan(pct / 100) * 180) / Math.PI;
+      renderSlopeFromDeg(deg, "pct");
+    });
+
+    slopeRatioInput.addEventListener("input", () => {
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      const ratio = parseFloat(slopeRatioInput.value);
+      if (ratio > 0) {
+        const pct = 100 / ratio;
+        const deg = (Math.atan(pct / 100) * 180) / Math.PI;
+        renderSlopeFromDeg(deg, "ratio");
+      }
+    });
+
+    runInput.addEventListener("input", () => renderSlopeFromDeg(currentDeg, "run"));
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        presetBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (btn.hasAttribute("data-preset-pct")) {
+          const pct = parseFloat(btn.getAttribute("data-preset-pct"));
+          const deg = (Math.atan(pct / 100) * 180) / Math.PI;
+          renderSlopeFromDeg(deg, "preset");
+        } else if (btn.hasAttribute("data-preset-deg")) {
+          renderSlopeFromDeg(parseFloat(btn.getAttribute("data-preset-deg")), "preset");
+        }
+      });
+    });
+
+    document.getElementById("btn-copy-slope").addEventListener("click", () => {
+      const deg = fmtID(currentDeg, 2);
+      const pct = fmtID(parseFloat(slopePctInput.value), 2);
+      const rise = document.getElementById("rise-m").textContent;
+      const run = fmtID(parseFloat(runInput.value) || 0, 2);
+      copyText(`LevelLoop Kemiringan: ${deg}° (${pct}%) | Run ${run} m → Rise ${rise}`);
+    });
+
+    /* ==========================================================================
+       TAB 3: CHECKLIST INTERAKTIF KALIBRASI 180°
+       ========================================================================== */
+    const calibChecks = document.querySelectorAll(".calib-check");
+    const calibProgress = document.getElementById("calib-progress");
+    const calibStatus = document.getElementById("calib-status");
+    const calibStatusText = document.getElementById("calib-status-text");
+
+    function updateCalibChecklist() {
+      let done = 0;
+      calibChecks.forEach((chk) => {
+        const parent = chk.closest(".checklist-item");
+        parent.classList.toggle("checked", chk.checked);
+        if (chk.checked) done++;
+      });
+      const pct = (done / calibChecks.length) * 100;
+      calibProgress.style.width = `${pct}%`;
+
+      if (done === calibChecks.length) {
+        calibStatus.classList.add("done");
+        calibStatusText.textContent = "Kalibrasi Selesai — LevelLoop Siap Digunakan!";
+      } else {
+        calibStatus.classList.remove("done");
+        calibStatusText.textContent = `${done} dari ${calibChecks.length} langkah selesai`;
+      }
+    }
+
+    calibChecks.forEach((chk) => chk.addEventListener("change", updateCalibChecklist));
+
+    document.getElementById("btn-reset-calib").addEventListener("click", () => {
+      calibChecks.forEach((chk) => (chk.checked = false));
+      updateCalibChecklist();
+    });
+
+    // Inisialisasi awal saat halaman dimuat
+    updateScaleCalculator();
+    renderSlopeFromDeg(currentDeg, "init");
+    updateCalibChecklist();
+  </script>
+</body>
+</html>
